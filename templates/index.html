@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Dashboard - GigSecure AI 🛡️</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        .profile-badge-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .p-badge {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1.5px solid var(--border-color);
+        }
+
+        .p-badge span {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .verification-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .verification-label {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--secondary);
+            letter-spacing: -0.01em;
+        }
+
+        .file-input-custom {
+            font-size: 0.85rem;
+            padding: 14px;
+            border: 2px solid #f1f5f9;
+            border-radius: 16px;
+            background: #f8fafc;
+            font-family: inherit;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .file-input-custom:hover {
+            border-color: var(--primary);
+            background: white;
+            transform: scale(1.02);
+        }
+
+        /* Payment Modal Styles */
+        #payment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .payment-content {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 32px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.25);
+            animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalPop {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .pay-method {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 16px;
+            border: 2px solid #f1f5f9;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left;
+        }
+
+        .pay-method:hover { border-color: var(--primary); background: var(--bg-soft); }
+        .pay-method.active { border-color: var(--primary); background: var(--primary-light); }
+    </style>
+</head>
+
+<body>
+    <div style="background: #f59e0b; color: #000; padding: 8px; text-align: center; font-weight: 800; font-size: 0.8rem; width: 100%; position: sticky; top: 0; z-index: 2000;">
+        ⚠️ PROJECT UNDER DEVELOPMENT: Background Oracle Scanners are active for Demo.
+    </div>
+    <div class="container">
+        <header>
+            <h1>
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                GigSecure <span>AI</span>
+            </h1>
+            <p>India's first AI-powered parametric protection for gig workers.</p>
+            <div class="user-info-header">
+                <span id="header-name" class="loading-pulse">Authenticating Profile...</span>
+                <span id="header-status" class="badge">Checking...</span>
+                <span style="border-left: 2px solid var(--border-color); height: 24px; margin: 0 12px;"></span>
+                <span>Protected Earnings: <strong>₹<span id="header-wallet">0</span></strong></span>
+                <button onclick="logout()" class="logout-btn">Logout →</button>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+            <!-- Profile Card -->
+            <div class="card">
+                <h2>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    My AI Profile Assessment
+                </h2>
+                <div id="profile-details" style="display: none;">
+                    <div
+                        style="margin-bottom: 28px; padding: 28px; background: var(--primary-light); border-radius: 24px; border: 1.5px solid rgba(37, 99, 235, 0.1);">
+                        <span
+                            style="display: block; font-size: 1.5rem; font-weight: 800; color: var(--secondary); letter-spacing: -0.03em;"
+                            id="u-name"></span>
+                        <div class="profile-badge-row">
+                            <span class="p-badge"><span>Location:</span> <span id="u-location"
+                                    style="color:var(--text-main)"></span></span>
+                            <span class="p-badge"><span>Shift:</span> <span id="u-shift"
+                                    style="color:var(--text-main)"></span></span>
+                        </div>
+                    </div>
+
+                    <div
+                        style="background: white; border: 2px solid var(--border-color); padding: 24px; border-radius: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm);">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <span
+                                style="font-weight: 800; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;">AI
+                                Risk Score Index</span>
+                            <span id="u-risk-score"
+                                style="font-size: 2.5rem; font-weight: 800; color: var(--primary); letter-spacing: -0.04em;">0</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span style="font-size: 1rem; font-weight: 800; color: var(--secondary);">Risk
+                                Profile:</span>
+                            <span id="u-risk-level" class="badge"></span>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 32px; padding-left: 8px;">
+                        <p style="font-size: 1.05rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">
+                            Weekly Protection Premium:</p>
+                        <strong
+                            style="font-size: 2.5rem; font-weight: 800; color: var(--secondary); letter-spacing: -0.04em;">₹<span
+                                id="u-premium"></span><span
+                                style="font-size: 0.9rem; color: var(--text-muted); font-weight: 700;"> /
+                                week</span></strong>
+                    </div>
+
+                    <!-- Multi-File Upload Form - NEATENED VERSION -->
+                    <div id="upload-box" class="upload-section"
+                        style="display: none; border: 2px solid #f1f5f9; border-radius: 24px; background: #fff; padding: 32px; box-shadow: var(--shadow-md);">
+                        <form id="upload-form" onsubmit="uploadProof(event)" enctype="multipart/form-data">
+                            <div style="display: flex; flex-direction: column; gap: 24px;">
+                                <!-- Aadhaar Row -->
+                                <div
+                                    style="display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 15px;">
+                                    <label
+                                        style="font-size: 0.95rem; font-weight: 800; color: var(--secondary);">Aadhaar /
+                                        DL:</label>
+                                    <input type="file" id="proof-file" accept="image/*" required
+                                        class="file-input-custom">
+                                </div>
+
+                                <!-- Photo Row -->
+                                <div
+                                    style="display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 15px;">
+                                    <label
+                                        style="font-size: 0.95rem; font-weight: 800; color: var(--secondary);">Photos:</label>
+                                    <input type="file" id="selfie-file" accept="image/*" class="file-input-custom">
+                                </div>
+
+                                <!-- Platform Proof Row -->
+                                <div
+                                    style="display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 15px;">
+                                    <label
+                                        style="font-size: 0.95rem; font-weight: 800; color: var(--secondary);">Platform
+                                        Proof:</label>
+                                    <input type="file" id="gig-file" accept="image/*" class="file-input-custom">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary"
+                                style="margin-top: 32px; width: 100%; border-radius: 50px; padding: 18px; font-size: 1.1rem; box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);">Secure
+                                Profile & Join →</button>
+                        </form>
+                        <div id="upload-status"
+                            style="font-size: 0.9rem; margin-top: 16px; font-weight: 700; text-align: left; color: var(--primary); display: none; background: #f8fafc; padding: 20px; border-radius: 16px; border: 1.5px solid #e2e8f0; line-height: 1.5; white-space: pre-wrap; max-height: 250px; overflow-y: auto;">
+                        </div>
+                    </div>
+
+                    <!-- Link Account Form -->
+                    <div id="account-box" class="upload-section"
+                        style="display: none; border-color: var(--accent); background: #f5f3ff; border-style: solid;">
+                        <h3>🏦 Link Bank/UPI For Claims</h3>
+                        <form id="account-form" onsubmit="linkAccount(event)">
+                            <input type="text" id="upi-id" placeholder="Enter UPI ID (e.g. name@upi)" required
+                                style="width: 100%; margin-bottom: 12px;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Link Account Now</button>
+                        </form>
+                    </div>
+
+                    <div class="actions" style="margin-top: 32px;">
+                        <button id="buy-policy-btn" onclick="buyPolicy()" class="btn btn-success"
+                            style="width: 100%; font-size: 1.25rem; padding: 22px; border-radius: 60px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);"
+                            disabled>⚡ Activate Coverage For 7 Days</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Policy Card -->
+            <div class="card">
+                <h2>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Live Coverage Vault
+                </h2>
+                <div id="policy-details"
+                    style="display: flex; flex-direction: column; justify-content: center; height: 100%; min-height: 350px; text-align: center;">
+                    <p style="color: var(--text-muted); font-style: italic;">No active policy detected
+                        currently.<br>Please link your account and activate coverage.</p>
+                </div>
+            </div>
+
+            <!-- Triggers & Claims -->
+            <div class="card full-width">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        Automated Payout Logs
+                    </h2>
+                    <div style="display: flex; gap: 12px;">
+                        <button onclick="simulateRain()" class="btn btn-danger"
+                            style="font-size: 0.85rem; padding: 10px 18px;">⛈️ Mock Severe Weather</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table id="claims-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction TX</th>
+                                <th>Timestamp</th>
+                                <th>Oracle Trigger Data</th>
+                                <th>Settlement Amount</th>
+                                <th>Routing Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="claims-body">
+                            <tr>
+                                <td colspan="5"
+                                    style="text-align:center; padding: 64px; font-style: italic; color: var(--text-muted); font-weight: 500;">
+                                    No automated settlements recorded this week.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Gateway Modal -->
+    <div id="payment-modal">
+        <div class="payment-content">
+            <h2 style="margin-bottom: 8px;">💳 GigSecure Pay</h2>
+            <p style="color: var(--text-muted); margin-bottom: 24px; font-weight: 600;">Secure SSL Payout Node: #GK-8829</p>
+            
+            <div style="background: var(--bg-soft); padding: 20px; border-radius: 20px; margin-bottom: 24px;">
+                <span style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">Premium Amount</span>
+                <h1 style="font-size: 3rem; color: var(--secondary);">₹<span id="modal-amount">20</span></h1>
+            </div>
+
+            <div class="pay-method active">
+                <span style="font-size: 1.5rem;">📱</span>
+                <div>
+                    <div style="font-weight: 800;">UPI Gateway</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">G-Pay, PhonePe, Paytm</div>
+                </div>
+            </div>
+
+            <div class="pay-method">
+                <span style="font-size: 1.5rem;">🏦</span>
+                <div>
+                    <div style="font-weight: 800;">Net Banking</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">HDFC, ICICI, SBI</div>
+                </div>
+            </div>
+
+            <div style="margin: 24px 0; padding-top: 10px; border-top: 1.5px dashed var(--border-color);">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=GigSecureDemoPayment" 
+                     width="140" style="margin-bottom: 10px; opacity: 0.8;">
+                <p style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">SCAN DUMMY QR FOR DEMO</p>
+            </div>
+
+            <button onclick="processDemoPayment()" id="pay-now-btn" class="btn btn-primary" style="width: 100%; padding: 18px; font-size: 1.1rem; border-radius: 50px;">Complete Secure Payment →</button>
+            <button onclick="closePayment()" class="btn-text" style="background: none; border: none; font-weight: 700; color: var(--text-muted); margin-top: 15px; cursor: pointer;">Cancel Payment</button>
+        </div>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>

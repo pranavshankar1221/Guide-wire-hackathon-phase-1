@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - GigSecure AI 🛡️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #0f172a;
+            --bg-body: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 40px;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 48px;
+            border-radius: 32px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 32px;
+            text-decoration: none;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .auth-card h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-align: center;
+            color: var(--secondary);
+            letter-spacing: -0.02em;
+        }
+
+        .auth-card p {
+            color: var(--text-muted);
+            text-align: center;
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+        }
+
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full-width { grid-column: span 2; }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; }
+        .input-group label { font-size: 0.85rem; font-weight: 700; color: var(--text-main); }
+
+        input, select {
+            padding: 14px 18px;
+            border-radius: 14px;
+            border: 2px solid #f1f5f9;
+            background: #f8fafc;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        input:focus, select:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+        .shift-container { display: flex; gap: 10px; align-items: center; }
+        .shift-container input { padding: 12px; }
+        .shift-divider { font-weight: 800; color: var(--text-muted); }
+
+        .btn {
+            padding: 16px;
+            border-radius: 50px;
+            background: var(--success);
+            color: white;
+            border: none;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            grid-column: span 2;
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 15px 20px -3px rgba(16, 185, 129, 0.3); }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            grid-column: span 2;
+        }
+
+        .footer-text a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .alert {
+            background: #f1fef8;
+            color: #059669;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            grid-column: span 2;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <a href="/" class="logo">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            GigSecure <span>AI</span>
+        </a>
+        <h1>Join the Future</h1>
+        <p>India's first AI-powered parametric insurance.</p>
+
+        <div id="status-alert" class="alert"></div>
+
+        <form onsubmit="handleRegister(event)">
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Pick a ID" required>
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+            <div class="input-group full-width">
+                <label>City</label>
+                <input type="text" id="city" placeholder="e.g. Mumbai, Delhi, Bangalore" required>
+            </div>
+            <div class="input-group full-width">
+                <label>Work Type</label>
+                <select id="work_type" required>
+                    <option value="Food Delivery">Food Delivery (Zomato/Swiggy)</option>
+                    <option value="Parcel Delivery">Parcel Logistics (Delhivery/BlueDart)</option>
+                    <option value="Ride Sharing">Ride Sharing (Uber/Ola)</option>
+                    <option value="Freelance">Freelance/Creative</option>
+                </select>
+            </div>
+            <div class="input-group full-width">
+                <label>Working Shift Hours</label>
+                <div class="shift-container">
+                    <input type="time" id="shift_from" value="22:00" required title="Start Time">
+                    <span class="shift-divider">to</span>
+                    <input type="time" id="shift_to" value="06:00" required title="End Time">
+                </div>
+            </div>
+            <button type="submit" class="btn">Compute AI Risk & Join →</button>
+        </form>
+
+        <p class="footer-text">Already have an account? <a href="/login">Login here</a></p>
+    </div>
+
+    <script>
+        function handleRegister(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const alertBox = document.getElementById('status-alert');
+            
+            const username = document.getElementById('username').value;
+            const shiftFrom = document.getElementById('shift_from').value;
+            const shiftTo = document.getElementById('shift_to').value;
+            
+            const data = {
+                username: username,
+                password: document.getElementById('password').value,
+                name: username, // Full name column removed, using username by default
+                city: document.getElementById('city').value,
+                work_type: document.getElementById('work_type').value,
+                working_hours: `${shiftFrom} - ${shiftTo}`
+            };
+
+            btn.innerText = "Computing AI Risk Profile...";
+            btn.disabled = true;
+            
+            fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(resData => {
+                if(resData.success) {
+                    alertBox.innerText = "Success! Profile generated using AI. Redirecting to Login...";
+                    alertBox.style.background = "#f1fef8";
+                    alertBox.style.color = "#059669";
+                    alertBox.style.display = "block";
+                    setTimeout(() => {
+                        window.location.href = '/login';
+                    }, 2000);
+                } else {
+                    alertBox.innerText = "Error: " + resData.message;
+                    alertBox.style.background = "#fef2f2";
+                    alertBox.style.color = "#b91c1c";
+                    alertBox.style.display = 'block';
+                    btn.innerText = "Compute AI Risk & Join →";
+                    btn.disabled = false;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+static/uploads/*
+.DS_Store
+.env
+.ipynb_checkpoints/
+node_modules/
+.next/
+dist/
+build/
+*.log
